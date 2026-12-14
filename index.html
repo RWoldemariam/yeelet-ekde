@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ዕቅዴ">
+<meta name="theme-color" content="#3b2416">
+<title>የዕለት ዕቅዴ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;800&family=Noto+Serif+Ethiopic:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16100b);--ink:light-dark(#22160e,#f4ece4);--mut:light-dark(#6e5d50,#b8a797);
+--band:#3b2416;--bandink:#fbf3ea;--acc:#f2a900;--acc2:light-dark(#b37a00,#f2b733);
+--panel:light-dark(#f7f1ea,#22180f);--line:light-dark(#e6dbcf,#3a2c20);--ok:light-dark(#2f6b3a,#7cc489)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans Ethiopic",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Noto Serif Ethiopic","Noto Sans Ethiopic",serif;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,6vw,48px)}
+h2{font-size:22px;margin-bottom:10px}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:var(--bandink);padding-top:max(clamp(20px,3.5vw,44px),calc(env(safe-area-inset-top,0px) + 12px))}
+body{padding-bottom:env(safe-area-inset-bottom,0px)}
+header .top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.date{font-size:17px;opacity:.85;margin-top:6px}
+.prog{flex:1 1 260px;max-width:420px}
+.prog .bar{height:12px;border-radius:6px;background:#ffffff26;overflow:hidden;margin-top:6px}
+.prog .fill{height:100%;background:var(--acc);width:0;transition:width .3s}
+.prog .lbl{font-size:15px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:18px}
+.week button{background:#ffffff14;color:var(--bandink);border:1px solid #ffffff2e;border-radius:10px;padding:8px 2px;font:inherit;font-size:14px;cursor:pointer;min-height:56px;line-height:1.2}
+.week button b{display:block;font-size:19px}
+.week button.on{background:var(--acc);color:#2a1a0e;border-color:var(--acc)}
+.week button.today:not(.on){border-color:var(--acc)}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;font-size:15px}
+.chip{background:transparent;color:inherit;border:1px solid #ffffff55;border-radius:20px;padding:6px 14px;font:inherit;font-size:15px;min-height:40px;cursor:pointer}
+.chip.on{background:var(--bandink);color:var(--band);border-color:var(--bandink)}
+main .grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:820px){main .grid{grid-template-columns:minmax(0,1fr)}}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lnk{background:none;border:0;color:var(--acc2);font:inherit;font-size:15px;cursor:pointer;padding:8px 0;text-decoration:underline}
+ul{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:44px 62px minmax(0,1fr);align-items:start;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.tl li.work .x{border-inline-start:4px solid var(--band);padding-inline-start:8px}
+:root[data-theme=dark] .tl li.work .x{border-color:#c9a27e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tl li.work .x{border-color:#c9a27e}}
+.worksum{font-size:15px;margin:-4px 0 8px}
+.tl li.biz .x{border-inline-start:4px solid var(--acc);padding-inline-start:8px}
+.tl .t{font-weight:600;color:var(--mut);padding-top:9px;font-variant-numeric:tabular-nums}
+.tl .x{padding-top:9px}
+.tl .x small{display:block;color:var(--mut);font-size:14px}
+li.done .x,li.done .tx{text-decoration:line-through;color:var(--mut)}
+.ck{appearance:none;width:44px;height:44px;margin:0;border-radius:12px;border:2px solid var(--line);background:var(--bg);cursor:pointer;display:grid;place-items:center}
+.ck:checked{background:var(--ok);border-color:var(--ok)}
+.ck:checked::after{content:"";width:12px;height:20px;border:solid #fff;border-width:0 4px 4px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.ck:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--panel);border-radius:16px;padding:18px;margin-bottom:22px}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0}
+input[type=text],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:90px;resize:vertical}
+.del{background:none;border:0;color:var(--mut);font-size:22px;width:44px;height:44px;cursor:pointer;border-radius:10px}
+.add{display:flex;gap:8px;margin-top:10px}
+.btn{background:var(--band);color:var(--bandink);border:0;border-radius:10px;padding:0 16px;min-height:44px;font:inherit;font-weight:600;cursor:pointer;flex:none}
+:root[data-theme=dark] .btn{background:var(--acc);color:#2a1a0e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{background:var(--acc);color:#2a1a0e}}
+.hint{font-size:14px;color:var(--mut);margin:4px 0 10px}
+.chore{font-size:19px;font-weight:600}
+.edrow{display:grid;grid-template-columns:84px minmax(0,1fr) 44px;gap:8px;padding:6px 0}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+@media(max-width:820px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.strip{grid-template-columns:minmax(0,1fr)}}
+.day{background:var(--panel);border-radius:14px;padding:12px;border:2px solid transparent}
+.day.now{border-color:var(--acc)}
+.day b{display:block;margin-bottom:6px}
+.day textarea{min-height:70px;font-size:15px}
+.basics{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.basics label{display:flex;gap:8px;align-items:center;background:var(--panel);border-radius:12px;padding:4px 12px 4px 4px;cursor:pointer}
+.basics label.done span{text-decoration:line-through;color:var(--mut)}
+.sec{border-top:1px solid var(--line)}
+.save{font-size:14px;color:var(--mut);min-height:20px}
+footer{color:var(--mut);font-size:14px}
+h3{font-size:18px;margin:0 0 8px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:10px 0 22px}
+@media(max-width:700px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fig{border-top:3px solid var(--band);padding-top:8px}
+:root[data-theme=dark] .fig{border-color:var(--acc)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fig{border-color:var(--acc)}}
+.fig span{display:block;font-size:14px;color:var(--mut)}
+.fig b{font-size:clamp(22px,3.4vw,32px);font-variant-numeric:tabular-nums}
+.fig b.neg{color:#c0392b}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.grid2 .card{margin:0}
+.frm{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.frm input,.frm select{flex:1 1 120px}
+.frm .sm{flex:0 1 90px}
+select,input[type=date],input[type=number]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+.li{display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.li.nock{grid-template-columns:minmax(0,1fr) auto 44px}
+.li .amt{font-variant-numeric:tabular-nums;font-weight:600}
+.li small{display:block;color:var(--mut);font-size:14px}
+.li.done .tx{text-decoration:line-through;color:var(--mut)}
+.due{color:#b7410e;font-weight:600}
+:root[data-theme=dark] .due{color:#ff9b6a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .due{color:#ff9b6a}}
+.cat{display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:6px 10px;align-items:center;padding:6px 0}
+.cat .bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.cat .bar i{display:block;height:100%;background:var(--acc)}
+.cat .bar i.over{background:#c0392b}
+.cat .lab small{color:var(--mut);font-size:14px;margin-inline-start:6px}
+.gbar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:10px}
+.gbar i{display:block;height:100%;background:var(--ok)}
+.tag{display:inline-block;font-size:13px;border-radius:8px;padding:1px 8px;background:var(--panel);border:1px solid var(--line);margin-inline-end:6px}
+.empty{color:var(--mut);font-size:15px;padding:8px 0}
+.nav{display:flex;gap:6px;padding:8px max(4vw,16px);background:var(--bg);border-bottom:1px solid var(--line)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 14px;border-radius:20px;background:var(--panel);min-height:40px}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:90px;margin:12px 0 4px}
+.wk div{display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%;font-size:13px;color:var(--mut)}
+.wk i{display:block;width:70%;background:var(--acc);border-radius:4px 4px 0 0;min-height:3px}
+.wk div.now{color:var(--ink);font-weight:600}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0 18px}
+@media(max-width:700px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pipe div{background:var(--panel);border-radius:12px;padding:10px}
+.pipe span{display:block;font-size:13px;color:var(--mut)}
+.pipe b{font-size:22px}
+.li select{max-width:150px;min-height:40px;font-size:15px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>የዕለት ዕቅዴ</h1>
+    <div class="date" id="date"></div>
+   </div>
+   <div class="prog">
+    <div class="lbl" id="plbl">ዛሬ 0 ተጠናቋል</div>
+    <div class="bar"><div class="fill" id="pfill"></div></div>
+   </div>
+  </div>
+  <div class="week" id="week"></div>
+  <div class="modes">
+   <span>የቀኑ ዓይነት፦</span>
+   <button class="chip" id="m-wd">የሥራ ቀን</button>
+   <button class="chip" id="m-we">የዕረፍት ቀን</button>
+  </div>
+ </div>
+</header>
+
+<nav class="nav scroll" aria-label="ክፍሎች">
+ <a href="#today">ዛሬ</a><a href="#grow">መማርና ዕድገት</a><a href="#bizsec">ቢዝነስ</a><a href="#fin">ገንዘብ</a><a href="#adm">የቤት ጉዳዮች</a><a href="#chores-sec">ቤትና ምግብ</a>
+</nav>
+<main class="band" id="today">
+ <div class="wrap grid">
+  <section>
+   <div class="head">
+    <h2>የቀኑ ሰዓት ሰሌዳ</h2>
+    <button class="lnk" id="edit">ሰዓቱን አስተካክል</button>
+   </div>
+   <p class="hint" id="schint">ከቤት ለሚሠራና ልጆቹ ቤት ለሚውሉበት ቀን የተሠራ ነው። የሥራ ጊዜያቱ ከልጆቹ እንቅልፍ ጋር ተሳስረዋል፤ ጊዜያቱን «ሰዓቱን አስተካክል» ላይ ይቀይሩ።</p>
+   <div class="worksum" id="worksum"></div>
+   <ul class="tl" id="tl"></ul>
+   <div id="tledit" hidden></div>
+  </section>
+
+  <aside>
+   <div class="card" id="soon-card">
+    <h2>በቅርቡ የሚደርሱ</h2>
+    <p class="hint">በ3 ቀን ውስጥ የሚደርሱ ሂሳቦችና የቤት ጉዳዮች።</p>
+    <ul id="soon"></ul>
+   </div>
+   <div class="card">
+    <h2>የዛሬ ዋና 3</h2>
+    <p class="hint">ዛሬ እነዚህ ሦስት ከሆኑ ቀኑ ተሳክቷል። አንድ ለቤተሰብ፣ አንድ ለሥራ፣ አንድ ለቢዝነስ፣ ለመማር ወይም ለቤት።</p>
+    <ul id="top"></ul>
+   </div>
+   <div class="card">
+    <h2>የዛሬ የቤት ሥራ</h2>
+    <div class="row" id="chorerow">
+     <input type="checkbox" class="ck" id="ck-chore" aria-label="የዛሬውን የቤት ሥራ ጨርሻለሁ">
+     <div class="chore" id="chore"></div><span></span>
+    </div>
+    <p class="hint">15–20 ደቂቃ ብቻ። ሰዓት ቆጣሪ ይሙሉና ሲደውል ያቁሙ።</p>
+    <div class="basics" id="basics"></div>
+   </div>
+   <div class="card">
+    <h2>ቢዝነስ፦ ቀጣይ ተግባራት</h2>
+    <p class="hint">እያንዳንዱ ተግባር በ15 ደቂቃ የሚያልቅ ይሁን። ከላይ ያሉት 3 ቅድሚያ ናቸው።</p>
+    <label class="hint" for="bizgoal">የዚህ ሳምንት የቢዝነስ ግብ</label>
+    <input type="text" id="bizgoal" placeholder="ለምሳሌ፦ የመጀመሪያ 5 ደንበኞችን ማነጋገር">
+    <ul id="biz" style="margin-top:10px"></ul>
+    <form class="add" id="bizadd">
+     <input type="text" id="biznew" placeholder="አዲስ ትንሽ ተግባር…" aria-label="አዲስ የቢዝነስ ተግባር">
+     <button class="btn" type="submit">ጨምር</button>
+    </form>
+   </div>
+  </aside>
+ </div>
+</main>
+
+<section class="band sec" id="grow">
+ <div class="wrap">
+  <h2>መማርና ዕድገት</h2>
+  <p class="hint">ቴክኖሎጂ በፍጥነት ይቀየራል፤ ብዙ ሳይሆን በየሳምንቱ ትንሽ። ረቡዕና ዓርብ ማታ እንዲሁም ቅዳሜ 30 ደቂቃ ሰሌዳው ላይ ተይዟል።</p>
+  <div class="grid2">
+   <div class="card">
+    <h3>የዚህ ሳምንት መማር</h3>
+    <label class="hint" for="gr-f">አሁን የምማረው</label>
+    <input type="text" id="gr-f" placeholder="ለምሳሌ፦ TypeScript፣ system design፣ cloud">
+    <div class="wk" id="gr-wk"></div>
+    <div class="gbar"><i id="gr-bar" style="width:0"></i></div>
+    <p class="hint" id="gr-lbl"></p>
+    <div class="frm"><label class="hint" for="gr-t" style="align-self:center;margin:0">የሳምንቱ ግብ (ደቂቃ)</label><input type="number" class="sm" id="gr-t" min="0" step="15"></div>
+    <form class="frm" id="gr-add">
+     <input type="number" class="sm" id="gr-m" min="1" step="5" placeholder="ደቂቃ" aria-label="ደቂቃ">
+     <input type="text" id="gr-x" placeholder="ዛሬ የተማርኩት…" aria-label="የተማርኩት">
+     <button class="btn" type="submit">መዝግብ</button>
+    </form>
+    <ul id="gr-log" style="margin-top:8px"></ul>
+   </div>
+   <div class="card">
+    <h3>የራሴ ፕሮጀክቶችና የመማሪያ ዝርዝር</h3>
+    <p class="hint">ኮርሶች፣ መጻሕፍት፣ የራስ ፕሮጀክቶች (ፖርትፎሊዮ)፣ ሰርተፊኬትና የቃለ መጠይቅ ዝግጅት። በአንድ ጊዜ አንድ ብቻ «እየሠራሁ» ቢሆን ይሻላል።</p>
+    <form class="frm" id="pj-add">
+     <input type="text" id="pj-t" placeholder="ለምሳሌ፦ የራሴ portfolio ድረ ገጽ" aria-label="ስም" style="flex:2 1 200px">
+     <select id="pj-k" aria-label="ዓይነት"></select>
+     <button class="btn" type="submit">ጨምር</button>
+    </form>
+    <ul id="pj" style="margin-top:10px"></ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band sec" id="bizsec">
+ <div class="wrap">
+  <h2>ሳይድ ቢዝነስ</h2>
+  <p class="hint">ደንበኞችና ሊሆኑ የሚችሉ ሥራዎች በየደረጃቸው። የዕለቱ ትንንሽ ተግባራት ከላይ «ቢዝነስ፦ ቀጣይ ተግባራት» ውስጥ ናቸው።</p>
+  <div class="pipe" id="pipe-sum"></div>
+  <form class="frm" id="cl-add">
+   <input type="text" id="cl-n" placeholder="ደንበኛ ወይም ሥራ" aria-label="ደንበኛ" style="flex:2 1 200px">
+   <select id="cl-s" aria-label="ደረጃ"></select>
+   <input type="number" class="sm" id="cl-a" min="0" step="0.01" placeholder="$" aria-label="ዋጋ">
+   <button class="btn" type="submit">ጨምር</button>
+  </form>
+  <ul id="cl" style="margin-top:10px"></ul>
+ </div>
+</section>
+
+<section class="band sec" id="chores-sec">
+ <div class="wrap">
+  <div class="head"><h2>የሳምንቱ የቤት ሥራ ዙር</h2></div>
+  <p class="hint">በየቀኑ አንድ ቦታ ብቻ። የተቀረው ሊጠብቅ ይችላል። ይጻፉበትና ይቀይሩት፤ በራሱ ይቀመጣል።</p>
+  <div class="strip" id="chores"></div>
+ </div>
+</section>
+
+<section class="band sec">
+ <div class="wrap">
+  <div class="head"><h2>የሳምንቱ ምግብ</h2></div>
+  <p class="hint">እሁድ ለሳምንቱ ሁለት ወጥ አብስሎ ማስቀመጥ የሥራ ቀን ምሽቶችን ያቀላል። የሚከተሉት ምሳሌዎች ናቸው፤ በራስዎ ይቀይሩ።</p>
+  <div class="strip" id="meals"></div>
+  <div style="margin-top:18px;max-width:640px">
+   <label for="groc"><b>የግሮሰሪ ዝርዝር</b></label>
+   <textarea id="groc" placeholder="ሽንኩርት፣ ዘይት፣ ዳይፐር፣ ወተት…"></textarea>
+  </div>
+ </div>
+</section>
+
+<section class="band sec" id="fin">
+ <div class="wrap">
+  <h2>የቤት ገንዘብ</h2>
+  <p class="hint">ቁጥሮቹን እርስዎ ያስገባሉ። ወጪ ሲኖር ወዲያው ይመዝግቡ፤ እሁድ ማታ 20 ደቂቃ ሁሉንም ማየት በቂ ነው።</p>
+  <div class="figs" id="figs"></div>
+  <div class="grid2">
+   <div class="card">
+    <h3>የወሩ ሂሳቦች</h3>
+    <p class="hint">ሲከፈሉ ምልክት ያድርጉ፤ በየወሩ ምልክቱ አዲስ ይጀምራል።</p>
+    <ul id="bills"></ul>
+    <form class="frm" id="billadd">
+     <input type="text" id="bill-n" placeholder="ሂሳብ (ለምሳሌ፦ ኪራይ)" aria-label="የሂሳብ ስም">
+     <input type="number" class="sm" id="bill-d" min="1" max="31" placeholder="ቀን" aria-label="በወሩ የሚከፈልበት ቀን">
+     <input type="number" class="sm" id="bill-a" min="0" step="0.01" placeholder="$" aria-label="መጠን">
+     <button class="btn" type="submit">ጨምር</button>
+    </form>
+   </div>
+   <div class="card">
+    <h3>ወጪ መመዝገብ</h3>
+    <form class="frm" id="logadd">
+     <input type="number" class="sm" id="log-a" min="0" step="0.01" placeholder="$" aria-label="መጠን">
+     <select id="log-c" aria-label="ዓይነት"></select>
+     <input type="text" id="log-n" placeholder="ማስታወሻ (አማራጭ)" aria-label="ማስታወሻ">
+     <button class="btn" type="submit">መዝግብ</button>
+    </form>
+    <ul id="log" style="margin-top:10px"></ul>
+   </div>
+   <div class="card">
+    <h3>የወሩ በጀት</h3>
+    <label class="hint" for="fin-inc">የወሩ ገቢ</label>
+    <input type="number" id="fin-inc" min="0" step="0.01" placeholder="$">
+    <p class="hint" style="margin-top:12px">ለእያንዳንዱ ዓይነት የታቀደው መጠን፤ አሞሌው የወጣውን ያሳያል።</p>
+    <div id="cats"></div>
+   </div>
+   <div class="card">
+    <h3>የቁጠባ ግብ</h3>
+    <input type="text" id="goal-n" placeholder="ለምሳሌ፦ የአደጋ ጊዜ ገንዘብ" aria-label="የግቡ ስም">
+    <div class="frm">
+     <input type="number" id="goal-t" min="0" step="0.01" placeholder="ግቡ $" aria-label="የግቡ መጠን">
+     <input type="number" id="goal-s" min="0" step="0.01" placeholder="እስካሁን $" aria-label="እስካሁን የተቆጠበ">
+    </div>
+    <div class="gbar"><i id="goal-bar" style="width:0"></i></div>
+    <p class="hint" id="goal-lbl"></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band sec" id="adm">
+ <div class="wrap">
+  <h2>የቤት ጉዳዮች</h2>
+  <p class="hint">ቀጠሮዎች፣ የትምህርት ቤት ነገሮች፣ ሰነዶችና መሮጥ ያለባቸው ጉዳዮች በአንድ ቦታ። ቀን ያላቸው በቅርቡ ሲደርሱ ከላይ «በቅርቡ የሚደርሱ» ውስጥ ይታያሉ። በቀን አንድ ብቻ ይሥሩ።</p>
+  <form class="frm" id="admadd">
+   <input type="text" id="adm-t" placeholder="ለምሳሌ፦ የትምህርት ቤት ፎርም መፈረም" aria-label="ጉዳይ" style="flex:3 1 220px">
+   <select id="adm-k" aria-label="ዓይነት"></select>
+   <input type="date" id="adm-d" aria-label="ቀን (አማራጭ)">
+   <button class="btn" type="submit">ጨምር</button>
+  </form>
+  <div class="grid2" style="margin-top:16px">
+   <ul id="adm-open"></ul>
+   <div><h3 style="font-size:16px;color:var(--mut)">የተጠናቀቁ</h3><ul id="adm-done"></ul></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band sec">
+ <div class="wrap">
+  <div class="save" id="save"></div>
+  <p>ያልተጠናቀቀ ነገር ካለ ችግር የለውም፤ ነገ እንደገና ይጀመራል። ምልክቶችና ጽሑፎች በዚህ ስልክ ላይ በራሳቸው ይቀመጣሉ።</p>
+  <p>በሳምንት አንድ ጊዜ ምትኬ ያውርዱ፤ ስልክ ቢቀየር ወይም ቢጠፋ መረጃዎ አይጠፋም።</p>
+  <div class="frm"><button class="btn" id="bk-out" type="button">ምትኬ አውርድ</button><label class="btn" for="bk-in" style="display:inline-flex;align-items:center">ምትኬ መልስ</label><input type="file" id="bk-in" accept="application/json,.json" hidden></div>
+ </div>
+</footer>
+
+<script>
+{
+const DN=["እሁድ","ሰኞ","ማክሰኞ","ረቡዕ","ሐሙስ","ዓርብ","ቅዳሜ"];
+const MN=["ጃንዩወሪ","ፌብሩወሪ","ማርች","ኤፕሪል","ሜይ","ጁን","ጁላይ","ኦገስት","ሴፕቴምበር","ኦክቶበር","ኖቬምበር","ዲሴምበር"];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const $=id=>document.getElementById(id);
+
+const DEF={
+ wd:[
+  {id:"h1",t:"5:00",x:"ሥራ 1፦ ልጆች ከመንቃታቸው በፊት",n:"1.5 ሰዓት ጸጥ ያለ ጊዜ፣ የቀኑን ከባድ ሥራ እዚህ",w:1},
+  {id:"h2",t:"6:30",x:"ልጆችን ማስነሳትና ቁርስ",n:"የ6 ዓመቱ ልብስና ቦርሳ ማታ ስለተዘጋጀ መልበስ ብቻ"},
+  {id:"h3",t:"7:30",x:"የ6 ዓመቱን ልጅ ትምህርት ቤት መላክ",n:"ትምህርት ቤት የማይሄድበት ቀን ከሆነ ከታች ጸጥ ያለ ሥራ ይሰጠው"},
+  {id:"h4",t:"8:00",x:"ሥራ 2፦ ቀላል ሥራ ከልጆች ጎን",n:"ኢሜይልና መልዕክት፤ ትንንሾቹ በመጫወቻ ቦታ ወይም በወንበራቸው",w:1},
+  {id:"h5",t:"9:30",x:"ሥራ 3፦ የሕፃኑ የጠዋት እንቅልፍ",n:"ጥሪና ስብሰባ ይህን ጊዜ ይያዙ፤ የ2 ዓመቱ ጸጥ ያለ ጨዋታ",w:1},
+  {id:"h6",t:"10:30",x:"ከልጆች ጋር ጨዋታና መክሰስ",n:"20 ደቂቃ ሙሉ ትኩረት፤ ከዚያ ልጆቹ ብቻቸውን ይጫወታሉ"},
+  {id:"h7",t:"11:00",x:"ሥራ 4፦ መካከለኛ ሥራ",n:"ልጆቹ ሲጫወቱ በአጠገባቸው",w:1},
+  {id:"h8",t:"12:00",x:"ምሳ ለሁሉም + 15 ደቂቃ ቢዝነስ",n:"ከቢዝነስ ዝርዝሩ አንድ ትንሽ ተግባር",b:1},
+  {id:"h9",t:"12:45",x:"ሥራ 5፦ የቀን እንቅልፍ (ዋናው የሥራ ጊዜ)",n:"ሁለቱም ትንንሾች አብረው እንዲተኙ ማስለመድ፤ በር ዝጋ፣ ስልክ ጸጥ",w:1},
+  {id:"h10",t:"3:00",x:"የ6 ዓመቱን ልጅ መቀበልና መክሰስ",n:""},
+  {id:"h11",t:"3:30",x:"ሥራ 6፦ ከልጆች ጎን",n:"የ6 ዓመቱ የቤት ሥራ ከጎንዎ፣ ትንንሾቹ ይጫወታሉ",w:1},
+  {id:"h12",t:"5:00",x:"ሥራ ማብቂያ",n:"የነገውን 3 የሥራ ጉዳዮች ጽፎ ኮምፒውተሩን መዝጋት"},
+  {id:"h13",t:"5:15",x:"እራት",n:"ከእሁድ የተዘጋጀውን ማሞቅ፣ ትልቁ ጠረጴዛ እንዲያዘጋጅ"},
+  {id:"h14",t:"6:00",x:"የቤተሰብ ጊዜ",n:"ስልክ ራቅ፣ ጨዋታና ተረት"},
+  {id:"h15",t:"7:00",x:"መታጠብና መተኛት",n:"ትንንሾቹ መጀመሪያ፣ ከዚያ ትልቁ"},
+  {id:"h16",t:"8:00",x:"10 ደቂቃ የቤት ማስተካከያ",n:"ወጥ ቤት፣ መጫወቻ፣ የነገ ልብስና ቦርሳ፣ የዛሬን ወጪ መመዝገብ"},
+  {id:"h17",t:"8:15",x:"ቢዝነስ ወይም መማር (45 ደቂቃ)",n:"ሰኞ፣ ማክሰኞና ሐሙስ ቢዝነስ፤ ረቡዕና ዓርብ መማር ወይም የራስ ፕሮጀክት፤ የቀረ ሥራ ካለ እሱ ይቀድማል",b:1},
+  {id:"h18",t:"9:30",x:"መተኛት",n:"በ5:00 ለመነሳት 7 ሰዓት እንቅልፍ"}
+ ],
+ we:[
+  {id:"e1",t:"7:00",x:"ቀስ ያለ ጠዋትና የቤተሰብ ቁርስ",n:""},
+  {id:"e2",t:"8:30",x:"የሳምንቱ የቤት ሥራ",n:"ከዚህ በታች ያለውን የዛሬ ቦታ ብቻ"},
+  {id:"e3",t:"10:00",x:"ውጭ መውጣት",n:"ፓርክ፣ ግሮሰሪ ወይም ቤተ ክርስቲያን"},
+  {id:"e4",t:"1:00",x:"የቢዝነስ ሰዓት (1.5 ሰዓት)",n:"ትንንሾቹ ሲተኙ ወይም ሌላ ሰው ልጆቹን ሲይዝ",b:1},
+  {id:"e9",t:"2:30",x:"መማር (30 ደቂቃ)",n:"ከመማሪያ ዝርዝሩ አንዱን፤ ከዚያ ደቂቃውን መመዝገብ",b:1},
+  {id:"e5",t:"3:00",x:"የቤተሰብ ጊዜ",n:""},
+  {id:"e6",t:"5:00",x:"ምግብ ማዘጋጀት (እሁድ)",n:"ሁለት ወጥ፣ የተከተፈ አትክልት፣ የሳምንቱ ምሳ"},
+  {id:"e7",t:"7:30",x:"መታጠብና መተኛት",n:""},
+  {id:"e8",t:"8:30",x:"የሳምንቱ ዕቅድና ገንዘብ (እሁድ፣ 30 ደቂቃ)",n:"ሂሳቦች፣ የሳምንቱ ወጪ፣ የቤት ጉዳዮችና ቀጠሮዎች፣ ምግብ፣ የቢዝነስ ግብ"}
+ ],
+ chores:["የሳምንቱ ዕቅድ፣ ምግብ ማዘጋጀት፣ አልጋ ልብስ","ልብስ ማጠብ (1ኛ ዙር) እና ማጠፍ","ወጥ ቤት፦ ፍሪጅና ምድጃ","መታጠቢያ ቤት","ልብስ ማጠብ (2ኛ ዙር) እና የልጆች ክፍል","ወለል መጥረግ እና የግሮሰሪ ዝርዝር","ግሮሰሪ ገበያ እና ቤቱን ማስተካከል"],
+ meals:["የቤተሰብ ምግብ፣ ለሳምንቱ ሁለት ወጥ ማብሰል","ምስር ወጥ (ከእሁድ የተዘጋጀ)","ፓስታ በስጋ መረቅ","ሽሮ (የፆም ቀን)","ዶሮ በሩዝና አትክልት","ጎመንና ድንች (የፆም ቀን)","ቀላል፦ ፍርፍር ወይም ሳንድዊች"],
+ basics:["ዕቃ ማጠብ","ወጥ ቤት ማጽዳት","መጫወቻ መሰብሰብ","ልብስ ማጠቢያ ቅርጫት"],
+ v:4,groc:"",bizGoal:"",
+ grow:{f:"",t:"90",items:[]},cl:[],
+ fin:{inc:"",cats:[{id:"c1",n:"ኪራይ ወይም ሞርጌጅ",p:""},{id:"c2",n:"ግሮሰሪና ምግብ",p:""},{id:"c3",n:"ልጆች (ዳይፐር፣ ትምህርት ቤት)",p:""},{id:"c4",n:"መብራት፣ ውሃ፣ ስልክ፣ ኢንተርኔት",p:""},{id:"c5",n:"መኪናና ነዳጅ",p:""},{id:"c6",n:"ቢዝነስ",p:""},{id:"c7",n:"ቁጠባ",p:""},{id:"c8",n:"ሌላ",p:""}],bills:[],goal:{n:"",t:"",s:""}},
+ adm:[],
+ biz:[{id:"b1",t:"የቢዝነሱን ስም እና አንድ ዓረፍተ ነገር ማብራሪያ መጻፍ"},{id:"b2",t:"ሊገዙ የሚችሉ 5 ሰዎችን መዘርዘር"},{id:"b3",t:"ለአንዱ መልዕክት መላክ"}]
+};
+
+let S=JSON.parse(JSON.stringify(DEF));
+const days={};
+const today=new Date();today.setHours(0,0,0,0);
+let view=new Date(today);
+let editing=false;
+
+/* storage: db (per person, private) with local fallback */
+let db=null,uid=null,live=false;
+const LS={get(k){try{return JSON.parse(localStorage.getItem("plan:"+k))}catch(e){return null}},set(k,v){try{localStorage.setItem("plan:"+k,JSON.stringify(v))}catch(e){}}};
+const path=k=>"data/users/"+uid+"/"+k;
+const timers={};
+function persist(k,v){
+ LS.set(k,v);
+ clearTimeout(timers[k]);
+ timers[k]=setTimeout(()=>{
+  if(!db||!uid||!live)return;
+  $("save").textContent="እየተቀመጠ ነው…";
+  db.doc(path(k)).set(v).then(()=>{$("save").textContent="ተቀምጧል"}).catch(()=>{$("save").textContent="በዚህ መሣሪያ ላይ ብቻ ተቀምጧል"});
+ },600);
+}
+const saveS=()=>persist("settings",S);
+const dk=d=>"d"+key(d);
+function day(d){const k=dk(d);if(!days[k])days[k]=LS.get(k)||{done:{},top:["","",""],mode:null};return days[k]}
+const saveDay=d=>persist(dk(d),day(d));
+
+/* rendering */
+const isWE=d=>{const m=day(d).mode;return m?m==="we":(d.getDay()===0||d.getDay()===6)};
+function renderHead(){
+ $("date").textContent=DN[view.getDay()]+"፣ "+MN[view.getMonth()]+" "+view.getDate()+"፣ "+view.getFullYear()+(key(view)===key(today)?" (ዛሬ)":"");
+ const start=new Date(today);start.setDate(today.getDate()-today.getDay());
+ $("week").innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=new Date(start);d.setDate(start.getDate()+i);
+  return `<button data-k="${key(d)}" class="${key(d)===key(view)?"on":""} ${key(d)===key(today)?"today":""}">${DN[i]}<b>${d.getDate()}</b></button>`}).join("");
+ $("m-wd").classList.toggle("on",!isWE(view));$("m-we").classList.toggle("on",isWE(view));
+}
+function list(){return isWE(view)?S.we:S.wd}
+function renderTL(){
+ const D=day(view);
+ $("tl").innerHTML=list().map(b=>`<li class="${D.done[b.id]?"done":""} ${b.b?"biz":""} ${b.w?"work":""}"><input type="checkbox" class="ck" data-id="${esc(b.id)}" ${D.done[b.id]?"checked":""} aria-label="${esc(b.x)}"><span class="t">${esc(b.t)}</span><span class="x">${esc(b.x)}${b.n?`<small>${esc(b.n)}</small>`:""}</span></li>`).join("");
+ workSum();
+ $("tl").hidden=editing;$("tledit").hidden=!editing;$("schint").hidden=editing;
+ $("edit").textContent=editing?"ጨርሻለሁ":"ሰዓቱን አስተካክል";
+ if(editing){
+  $("tledit").innerHTML=`<p class="hint">${isWE(view)?"የዕረፍት ቀን":"የሥራ ቀን"} ሰሌዳ። ለውጡ ለሁሉም ተመሳሳይ ቀናት ይሠራል።</p>`+list().map((b,i)=>`<div class="edrow"><input type="text" data-i="${i}" data-f="t" value="${esc(b.t)}" aria-label="ሰዓት"><input type="text" data-i="${i}" data-f="x" value="${esc(b.x)}" aria-label="ተግባር"><button class="del" data-i="${i}" aria-label="አጥፋ">×</button></div>`).join("")+`<div class="add"><button class="btn" id="tladd">አዲስ ሰዓት ጨምር</button><button class="lnk" id="tlreset">ወደ መጀመሪያው መልስ</button></div>`;
+ }
+}
+function mins(t){const m=/^(\d{1,2}):(\d{2})/.exec(t||"");if(!m)return null;let h=+m[1];return h*60+ +m[2]}
+function workSum(){const l=list();let tot=0;const tm=l.map(b=>mins(b.t));
+let base=null;const abs=[];l.forEach((b,i)=>{let v=tm[i];if(v==null){abs.push(null);return}if(base!=null)while(v<base)v+=720;abs.push(v);base=v});
+ l.forEach((b,i)=>{if(!b.w||abs[i]==null)return;let nx=null;for(let j=i+1;j<l.length;j++){if(abs[j]!=null){nx=abs[j];break}}if(nx!=null)tot+=nx-abs[i]});
+ $("worksum").textContent=tot?("በዚህ ሰሌዳ ለሥራ የተያዘ ጊዜ፦ ወደ "+(Math.round(tot/30)/2)+" ሰዓት፣ ከፊሉ ከልጆች ጎን"):""}
+function renderTop(){
+ const D=day(view);
+ $("top").innerHTML=[0,1,2].map(i=>`<li class="row ${D.done["top"+i]?"done":""}"><input type="checkbox" class="ck" data-id="top${i}" ${D.done["top"+i]?"checked":""} aria-label="ዋና ${i+1}"><input type="text" class="tx" id="top-${i}" data-i="${i}" value="${esc(D.top[i])}" placeholder="${["ለምሳሌ፦ ከልጆች ጋር ተረት","ለምሳሌ፦ ሪፖርቱን መጨረስ","ለምሳሌ፦ ለአንድ ደንበኛ መደወል"][i]}"><span></span></li>`).join("");
+}
+function renderChore(){
+ const D=day(view);
+ $("chore").textContent=S.chores[view.getDay()]||"ዛሬ ዕረፍት";
+ $("ck-chore").checked=!!D.done.chore;$("chorerow").classList.toggle("done",!!D.done.chore);
+ $("basics").innerHTML=S.basics.map((t,i)=>`<label class="${D.done["bs"+i]?"done":""}"><input type="checkbox" class="ck" data-id="bs${i}" ${D.done["bs"+i]?"checked":""}><span>${esc(t)}</span></label>`).join("");
+}
+function renderBiz(){
+ $("bizgoal").value=S.bizGoal||"";
+ const open=S.biz.filter(b=>!b.d),done=S.biz.filter(b=>b.d);
+ $("biz").innerHTML=open.concat(done).map(b=>`<li class="row ${b.d?"done":""}"><input type="checkbox" class="ck" data-bid="${esc(b.id)}" ${b.d?"checked":""} aria-label="${esc(b.t)}"><span class="tx">${esc(b.t)}</span><button class="del" data-bdel="${esc(b.id)}" aria-label="አጥፋ">×</button></li>`).join("");
+}
+function renderWeek(field,el){
+ const order=[1,2,3,4,5,6,0];
+ $(el).innerHTML=order.map(i=>`<div class="day ${i===view.getDay()?"now":""}"><b>${DN[i]}</b><textarea id="${field}-${i}" data-f="${field}" data-i="${i}" aria-label="${DN[i]}">${esc(S[field][i])}</textarea></div>`).join("");
+}
+function progress(){
+ const D=day(view);
+ const ids=list().map(b=>b.id).concat(["top0","top1","top2","chore"]);
+ const n=ids.filter(i=>D.done[i]).length;
+ $("plbl").textContent=(key(view)===key(today)?"ዛሬ ":"")+n+" ከ"+ids.length+" ተጠናቋል";
+ $("pfill").style.width=(n/ids.length*100)+"%";
+}
+function render(){renderHead();renderTL();renderTop();renderChore();renderBiz();renderWeek("chores","chores");renderWeek("meals","meals");$("groc").value=S.groc||"";renderMoney();progress()}
+function renderDay(){renderHead();renderTL();renderTop();renderChore();progress();
+ document.querySelectorAll(".day").forEach(e=>e.classList.remove("now"));
+ const c=$("chores-"+view.getDay()),m=$("meals-"+view.getDay());c&&c.parentNode.classList.add("now");m&&m.parentNode.classList.add("now")}
+
+/* money and household admin */
+const mk=()=>key(today).slice(0,7);
+const months={};
+function mon(){const k="m"+mk();if(!months[k])months[k]=LS.get(k)||{log:[],paid:{}};return months[k]}
+const saveMon=()=>persist("m"+mk(),mon());
+const num=v=>{const n=parseFloat(String(v??"").replace(/[^0-9.]/g,""));return isNaN(n)?0:n};
+const fmt=n=>"$"+n.toLocaleString(undefined,{maximumFractionDigits:2});
+const KINDS=["ቀጠሮ","ትምህርት ቤት","ሰነድ","ጉዳይ","ሌላ"];
+const dleft=ds=>{const [y,m,d]=ds.split("-").map(Number);return Math.round((new Date(y,m-1,d)-today)/864e5)};
+const whenTxt=n=>n<0?(-n)+" ቀን አልፏል":n===0?"ዛሬ":n===1?"ነገ":"በ"+n+" ቀን";
+function billLeft(b){const last=new Date(today.getFullYear(),today.getMonth()+1,0).getDate();const d=Math.min(num(b.d)||1,last);return d-today.getDate()}
+function renderFin(){
+ const F=S.fin,M=mon();
+ const spent=M.log.reduce((a,x)=>a+num(x.a),0),plan=F.cats.reduce((a,c)=>a+num(c.p),0),inc=num(F.inc);
+ const left=inc-spent;
+ $("figs").innerHTML=[["የወሩ ገቢ",inc?fmt(inc):"—",""],["በጀት የተያዘ",plan?fmt(plan):"—",""],["በዚህ ወር የወጣ",fmt(spent),""],["የቀረ",inc?fmt(left):"—",left<0?"neg":""]].map(f=>`<div class="fig"><span>${f[0]}</span><b class="${f[2]}">${f[1]}</b></div>`).join("");
+ const bl=F.bills.slice().sort((a,b)=>num(a.d)-num(b.d));
+ $("bills").innerHTML=bl.length?bl.map(b=>{const p=!!M.paid[b.id],n=billLeft(b);return `<li class="li ${p?"done":""}"><input type="checkbox" class="ck" data-pb="${esc(b.id)}" ${p?"checked":""} aria-label="${esc(b.n)} ተከፍሏል"><span class="tx">${esc(b.n)}<small>በየወሩ ${esc(b.d)}${!p&&n<=3?` · <span class="due">${whenTxt(n)}</span>`:""}</small></span><span class="amt">${b.a?fmt(num(b.a)):""}</span><button class="del" data-delbill="${esc(b.id)}" aria-label="አጥፋ">×</button></li>`}).join(""):`<li class="empty">እስካሁን ሂሳብ የለም። ኪራይ፣ መብራት፣ ስልክ፣ ኢንሹራንስ… ከታች ይጨምሩ።</li>`;
+ const unpaid=bl.filter(b=>!M.paid[b.id]).reduce((a,b)=>a+num(b.a),0);
+ if(bl.length)$("bills").insertAdjacentHTML("beforeend",`<li class="hint" style="padding-top:8px">ያልተከፈለ በዚህ ወር፦ ${fmt(unpaid)}</li>`);
+ const cur=$("log-c").value;
+ $("log-c").innerHTML=F.cats.map(c=>`<option value="${esc(c.id)}">${esc(c.n)}</option>`).join("");if(cur)$("log-c").value=cur;
+ const cn=id=>(F.cats.find(c=>c.id===id)||{}).n||"";
+ const lg=M.log.slice().reverse();
+ $("log").innerHTML=lg.length?lg.slice(0,12).map(x=>`<li class="li nock"><span class="tx">${esc(cn(x.c))}<small>${esc(x.d)}${x.n?" · "+esc(x.n):""}</small></span><span class="amt">${fmt(num(x.a))}</span><button class="del" data-dellog="${esc(x.id)}" aria-label="አጥፋ">×</button></li>`).join("")+(lg.length>12?`<li class="hint">ሌሎች ${lg.length-12} በዚህ ወር</li>`:""):`<li class="empty">በዚህ ወር ገና ወጪ አልተመዘገበም።</li>`;
+ if(document.activeElement?.id!=="fin-inc")$("fin-inc").value=F.inc||"";
+ $("cats").innerHTML=F.cats.map(c=>{const s=M.log.filter(x=>x.c===c.id).reduce((a,x)=>a+num(x.a),0),p=num(c.p);const w=p?Math.min(100,s/p*100):(s?100:0);
+  return `<div class="cat"><span class="lab">${esc(c.n)}<small>${fmt(s)} ወጥቷል</small></span><input type="number" min="0" step="0.01" data-cp="${esc(c.id)}" value="${esc(c.p)}" placeholder="$" aria-label="${esc(c.n)} የታቀደ"><div class="bar"><i class="${p&&s>p?"over":""}" style="width:${w}%"></i></div></div>`}).join("");
+ const G=F.goal;
+ for(const k of ["n","t","s"]){if(document.activeElement?.id!=="goal-"+k)$("goal-"+k).value=G[k]||""}
+ goalBar();
+}
+function goalBar(){const G=S.fin.goal,t=num(G.t),s=num(G.s);$("goal-bar").style.width=(t?Math.min(100,s/t*100):0)+"%";$("goal-lbl").textContent=t?fmt(s)+" ከ"+fmt(t)+" ("+Math.round(s/t*100)+"%)":"ግቡንና እስካሁን የተቆጠበውን ያስገቡ።"}
+function catUpdate(){const M=mon();document.querySelectorAll(".cat").forEach(el=>{const inp=el.querySelector("input");const c=S.fin.cats.find(x=>x.id===inp.dataset.cp);if(!c)return;const s=M.log.filter(x=>x.c===c.id).reduce((a,x)=>a+num(x.a),0),p=num(c.p);const i=el.querySelector(".bar i");i.style.width=(p?Math.min(100,s/p*100):(s?100:0))+"%";i.className=p&&s>p?"over":""})}
+function renderAdm(){
+ if(!$("adm-k").options.length)$("adm-k").innerHTML=KINDS.map(k=>`<option>${esc(k)}</option>`).join("");
+ const op=S.adm.filter(a=>!a.x).sort((a,b)=>(a.d||"9999")<(b.d||"9999")?-1:1),dn=S.adm.filter(a=>a.x).slice(-6).reverse();
+ const row=a=>{const n=a.d?dleft(a.d):null;return `<li class="li ${a.x?"done":""}"><input type="checkbox" class="ck" data-ad="${esc(a.id)}" ${a.x?"checked":""} aria-label="${esc(a.t)}"><span class="tx"><span class="tag">${esc(a.k)}</span>${esc(a.t)}${a.d?`<small class="${!a.x&&n<=3?"due":""}">${esc(a.d)}${!a.x?" · "+whenTxt(n):""}</small>`:""}</span><span></span><button class="del" data-deladm="${esc(a.id)}" aria-label="አጥፋ">×</button></li>`};
+ $("adm-open").innerHTML=op.length?op.map(row).join(""):`<li class="empty">ምንም ክፍት ጉዳይ የለም። የዶክተር ቀጠሮ፣ የትምህርት ቤት ፎርም፣ የሚታደስ ሰነድ… ከላይ ይጨምሩ።</li>`;
+ $("adm-done").innerHTML=dn.map(row).join("")||`<li class="empty">—</li>`;
+}
+function renderSoon(){
+ const M=mon(),items=[];
+ for(const b of S.fin.bills){if(M.paid[b.id])continue;const n=billLeft(b);if(n<=3)items.push({n,t:b.n+(b.a?" · "+fmt(num(b.a)):""),k:"ሂሳብ"})}
+ for(const a of S.adm){if(a.x||!a.d)continue;const n=dleft(a.d);if(n<=3)items.push({n,t:a.t,k:a.k})}
+ items.sort((a,b)=>a.n-b.n);
+ $("soon").innerHTML=items.length?items.map(i=>`<li class="li nock"><span class="tx"><span class="tag">${esc(i.k)}</span>${esc(i.t)}</span><span class="due">${whenTxt(i.n)}</span><span></span></li>`).join(""):`<li class="empty">በሚቀጥሉት 3 ቀናት የሚደርስ ነገር የለም።</li>`;
+}
+function renderMoney(){renderFin();renderAdm();renderSoon();renderGrow();renderPj();renderCl()}
+const PK=["ኮርስ","መጽሐፍ","የራሴ ፕሮጀክት","ሰርተፊኬት","ቃለ መጠይቅ ዝግጅት"],PS=["ያልጀመርኩ","እየሠራሁ","ጨረስኩ"];
+const CS=["ሊሆን የሚችል","ተነጋግረናል","ፕሮፖዛል ተልኳል","ሥራ ላይ","ተጠናቋል"];
+function weekDates(){const s=new Date(today);s.setDate(today.getDate()-today.getDay());return [0,1,2,3,4,5,6].map(i=>{const x=new Date(s);x.setDate(s.getDate()+i);return x})}
+const lmin=d=>(day(d).learn||[]).reduce((a,x)=>a+num(x.m),0);
+function renderGrow(){
+ const G=S.grow,wd=weekDates(),mins=wd.map(lmin),tot=mins.reduce((a,b)=>a+b,0),t=num(G.t),mx=Math.max(30,...mins);
+ if(document.activeElement?.id!=="gr-f")$("gr-f").value=G.f||"";
+ if(document.activeElement?.id!=="gr-t")$("gr-t").value=G.t||"";
+ $("gr-wk").innerHTML=wd.map((d,i)=>`<div class="${key(d)===key(today)?"now":""}"><i style="height:${mins[i]/mx*70}px" title="${mins[i]}"></i>${DN[i].slice(0,2)}</div>`).join("");
+ $("gr-bar").style.width=(t?Math.min(100,tot/t*100):0)+"%";
+ $("gr-lbl").textContent="በዚህ ሳምንት "+tot+" ደቂቃ"+(t?" ከ"+t+" ደቂቃ ግብ":"");
+ const L=(day(today).learn||[]);
+ $("gr-log").innerHTML=L.map(x=>`<li class="li nock"><span class="tx">${esc(x.x||"መማር")}<small>ዛሬ</small></span><span class="amt">${esc(x.m)} ደቂቃ</span><button class="del" data-dellearn="${esc(x.id)}" aria-label="አጥፋ">×</button></li>`).join("");
+}
+function renderPj(){
+ if(!$("pj-k").options.length)$("pj-k").innerHTML=PK.map(k=>`<option>${esc(k)}</option>`).join("");
+ const ord={"እየሠራሁ":0,"ያልጀመርኩ":1,"ጨረስኩ":2};
+ const L=S.grow.items.slice().sort((a,b)=>(ord[a.s]??1)-(ord[b.s]??1));
+ $("pj").innerHTML=L.length?L.map(x=>`<li class="li nock ${x.s==="ጨረስኩ"?"done":""}"><span class="tx"><span class="tag">${esc(x.k)}</span>${esc(x.t)}</span><select data-pjs="${esc(x.id)}" aria-label="ሁኔታ">${PS.map(s=>`<option ${s===x.s?"selected":""}>${esc(s)}</option>`).join("")}</select><button class="del" data-delpj="${esc(x.id)}" aria-label="አጥፋ">×</button></li>`).join(""):`<li class="empty">እስካሁን ምንም የለም። ለምሳሌ አንድ ኮርስና አንድ የራስ ፕሮጀክት ይጨምሩ።</li>`;
+}
+function renderCl(){
+ if(!$("cl-s").options.length)$("cl-s").innerHTML=CS.map(k=>`<option>${esc(k)}</option>`).join("");
+ $("pipe-sum").innerHTML=CS.map(s=>{const r=S.cl.filter(c=>c.s===s);const v=r.reduce((a,c)=>a+num(c.a),0);return `<div><span>${esc(s)}</span><b>${r.length}</b>${v?`<span>${fmt(v)}</span>`:""}</div>`}).join("");
+ const L=S.cl.slice().sort((a,b)=>CS.indexOf(a.s)-CS.indexOf(b.s));
+ $("cl").innerHTML=L.length?L.map(c=>`<li class="li nock ${c.s==="ተጠናቋል"?"done":""}"><span class="tx">${esc(c.n)}${c.a?`<small>${fmt(num(c.a))}</small>`:""}</span><select data-cls="${esc(c.id)}" aria-label="ደረጃ">${CS.map(s=>`<option ${s===c.s?"selected":""}>${esc(s)}</option>`).join("")}</select><button class="del" data-delcl="${esc(c.id)}" aria-label="አጥፋ">×</button></li>`).join(""):`<li class="empty">እስካሁን ደንበኛ አልተጨመረም። ሊሆኑ የሚችሉትን እንኳ ይጻፉ።</li>`;
+}
+
+/* events */
+document.addEventListener("change",e=>{
+ const t=e.target;
+ if(t.dataset.id){const D=day(view);D.done[t.dataset.id]=t.checked;saveDay(view);const li=t.closest("li,label,.row");li&&li.classList.toggle("done",t.checked);progress()}
+ else if(t.id==="ck-chore"){const D=day(view);D.done.chore=t.checked;saveDay(view);$("chorerow").classList.toggle("done",t.checked);progress()}
+ else if(t.dataset.pjs){const x=S.grow.items.find(i=>i.id===t.dataset.pjs);if(x){x.s=t.value;saveS();renderPj()}}
+ else if(t.dataset.cls){const x=S.cl.find(i=>i.id===t.dataset.cls);if(x){x.s=t.value;saveS();renderCl()}}
+ else if(t.dataset.pb){const M=mon();M.paid[t.dataset.pb]=t.checked;saveMon();renderFin();renderSoon()}
+ else if(t.dataset.ad){const a=S.adm.find(x=>x.id===t.dataset.ad);if(a){a.x=t.checked;saveS();renderAdm();renderSoon()}}
+ else if(t.dataset.bid){const b=S.biz.find(x=>x.id===t.dataset.bid);if(b){b.d=t.checked;saveS();renderBiz()}}
+});
+document.addEventListener("input",e=>{
+ const t=e.target;
+ if(t.id&&t.id.startsWith("top-")){day(view).top[+t.dataset.i]=t.value;saveDay(view)}
+ else if(t.dataset.f==="chores"||t.dataset.f==="meals"){S[t.dataset.f][+t.dataset.i]=t.value;saveS();if(t.dataset.f==="chores")$("chore").textContent=S.chores[view.getDay()]}
+ else if(t.dataset.f==="t"||t.dataset.f==="x"){list()[+t.dataset.i][t.dataset.f]=t.value;saveS()}
+ else if(t.id==="groc"){S.groc=t.value;saveS()}
+ else if(t.id==="gr-f"){S.grow.f=t.value;saveS()}
+ else if(t.id==="gr-t"){S.grow.t=t.value;saveS();renderGrow()}
+ else if(t.id==="fin-inc"){S.fin.inc=t.value;saveS();renderFin()}
+ else if(t.dataset.cp){const c=S.fin.cats.find(x=>x.id===t.dataset.cp);if(c){c.p=t.value;saveS();catUpdate();const F=S.fin;const plan=F.cats.reduce((a,c)=>a+num(c.p),0);const f=document.querySelectorAll("#figs .fig b")[1];if(f)f.textContent=plan?fmt(plan):"—"}}
+ else if(t.id&&t.id.startsWith("goal-")){S.fin.goal[t.id.slice(5)]=t.value;saveS();goalBar()}
+ else if(t.id==="bizgoal"){S.bizGoal=t.value;saveS()}
+});
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.k){const [y,m,d]=t.dataset.k.split("-").map(Number);view=new Date(y,m-1,d);renderDay()}
+ else if(t.id==="m-wd"||t.id==="m-we"){day(view).mode=t.id==="m-we"?"we":"wd";saveDay(view);renderDay()}
+ else if(t.id==="edit"){editing=!editing;renderTL();progress()}
+ else if(t.id==="tladd"){const l=list();l.push({id:"c"+Date.now(),t:"",x:"አዲስ ተግባር",n:""});saveS();renderTL()}
+ else if(t.id==="tlreset"){const k=isWE(view)?"we":"wd";S[k]=JSON.parse(JSON.stringify(DEF[k]));saveS();renderTL()}
+ else if(t.dataset.i!==undefined&&t.classList.contains("del")&&editing){list().splice(+t.dataset.i,1);saveS();renderTL()}
+ else if(t.dataset.dellearn){const D=day(today);D.learn=(D.learn||[]).filter(x=>x.id!==t.dataset.dellearn);saveDay(today);renderGrow()}
+ else if(t.dataset.delpj){S.grow.items=S.grow.items.filter(x=>x.id!==t.dataset.delpj);saveS();renderPj()}
+ else if(t.dataset.delcl){S.cl=S.cl.filter(x=>x.id!==t.dataset.delcl);saveS();renderCl()}
+ else if(t.dataset.delbill){S.fin.bills=S.fin.bills.filter(b=>b.id!==t.dataset.delbill);saveS();renderFin();renderSoon()}
+ else if(t.dataset.dellog){const M=mon();M.log=M.log.filter(x=>x.id!==t.dataset.dellog);saveMon();renderFin()}
+ else if(t.dataset.deladm){S.adm=S.adm.filter(a=>a.id!==t.dataset.deladm);saveS();renderAdm();renderSoon()}
+ else if(t.dataset.bdel){S.biz=S.biz.filter(b=>b.id!==t.dataset.bdel);saveS();renderBiz()}
+});
+$("gr-add").addEventListener("submit",e=>{e.preventDefault();const m=$("gr-m").value;if(!num(m))return;const D=day(today);D.learn=D.learn||[];D.learn.push({id:"g"+Date.now(),m,x:$("gr-x").value.trim()});$("gr-m").value="";$("gr-x").value="";saveDay(today);renderGrow()});
+$("pj-add").addEventListener("submit",e=>{e.preventDefault();const t=$("pj-t").value.trim();if(!t)return;S.grow.items.push({id:"p"+Date.now(),t,k:$("pj-k").value,s:"ያልጀመርኩ"});$("pj-t").value="";saveS();renderPj()});
+$("cl-add").addEventListener("submit",e=>{e.preventDefault();const n=$("cl-n").value.trim();if(!n)return;S.cl.push({id:"k"+Date.now(),n,s:$("cl-s").value,a:$("cl-a").value});$("cl-n").value="";$("cl-a").value="";saveS();renderCl()});
+$("billadd").addEventListener("submit",e=>{e.preventDefault();const n=$("bill-n").value.trim();if(!n)return;S.fin.bills.push({id:"bl"+Date.now(),n,d:$("bill-d").value||"1",a:$("bill-a").value});["bill-n","bill-d","bill-a"].forEach(i=>$(i).value="");saveS();renderFin();renderSoon()});
+$("logadd").addEventListener("submit",e=>{e.preventDefault();const a=$("log-a").value;if(!num(a))return;const M=mon();M.log.push({id:"l"+Date.now(),d:key(new Date()),a,c:$("log-c").value,n:$("log-n").value.trim()});$("log-a").value="";$("log-n").value="";saveMon();renderFin()});
+$("admadd").addEventListener("submit",e=>{e.preventDefault();const t=$("adm-t").value.trim();if(!t)return;S.adm.push({id:"a"+Date.now(),t,k:$("adm-k").value,d:$("adm-d").value});$("adm-t").value="";$("adm-d").value="";saveS();renderAdm();renderSoon()});
+$("bizadd").addEventListener("submit",e=>{e.preventDefault();const v=$("biznew").value.trim();if(!v)return;S.biz.push({id:"b"+Date.now(),t:v});$("biznew").value="";saveS();renderBiz()});
+
+/* backup (app version) */
+$("bk-out").addEventListener("click",()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("plan:"))o[k]=localStorage.getItem(k)}}catch(e){}
+ const b=new Blob([JSON.stringify(o)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="yeelet-ekde-"+key(today)+".json";document.body.appendChild(a);a.click();a.remove();$("save").textContent="ምትኬ ወርዷል"});
+$("bk-in").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const o=JSON.parse(t);let n=0;for(const k in o){if(k.startsWith("plan:")&&typeof o[k]==="string"){localStorage.setItem(k,o[k]);n++}}$("save").textContent=n+" መረጃዎች ተመልሰዋል";setTimeout(()=>location.reload(),600)}).catch(()=>{$("save").textContent="ፋይሉን ማንበብ አልተቻለም"})});
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* boot: local first, then the private db copy */
+const cl=x=>JSON.parse(JSON.stringify(x));
+const mig=o=>{if(!o)return o;o=Object.assign({},o);
+ if(!o.v||o.v<2){o.wd=cl(DEF.wd)}
+ if(!o.v||o.v<3){for(const [k,id] of [["wd","h16"],["we","e8"]]){if(Array.isArray(o[k])){const i=o[k].findIndex(b=>b.id===id);const d=DEF[k].find(b=>b.id===id);if(i>=0&&d)o[k][i]=cl(d)}}
+  if(!o.fin)o.fin=cl(DEF.fin);if(!o.adm)o.adm=[]}
+ if(!o.v||o.v<4){if(Array.isArray(o.wd)){const i=o.wd.findIndex(b=>b.id==="h17");if(i>=0)o.wd[i]=cl(DEF.wd.find(b=>b.id==="h17"))}
+  if(Array.isArray(o.we)&&!o.we.some(b=>b.id==="e9")){const i=o.we.findIndex(b=>b.id==="e5");o.we.splice(i>=0?i:o.we.length,0,cl(DEF.we.find(b=>b.id==="e9")))}
+  if(!o.grow)o.grow=cl(DEF.grow);if(!o.cl)o.cl=[]}
+ o.v=4;return o};
+const ls=mig(LS.get("settings"));if(ls)S=Object.assign(S,ls);
+render();
+
+(async()=>{
+ try{
+  if(!window.claude?.use)return;
+  const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);
+  if(!d||!u)return;
+  uid=await u.id();if(!uid)return;db=d;
+  const wk=[];const start=new Date(today);start.setDate(today.getDate()-today.getDay());
+  for(let i=0;i<7;i++){const x=new Date(start);x.setDate(start.getDate()+i);wk.push(x)}
+  const snap=await db.doc(path("settings")).get();
+  if(snap.exists){S=Object.assign(JSON.parse(JSON.stringify(DEF)),mig(snap.data()))}
+  for(const x of wk){const s=await db.doc(path(dk(x))).get();if(s.exists){days[dk(x)]=JSON.parse(JSON.stringify(s.data()))}}
+  const ms=await db.doc(path("m"+mk())).get();if(ms.exists){months["m"+mk()]=JSON.parse(JSON.stringify(ms.data()))}
+  live=!snap.metadata?.fromCache;
+  const a=document.activeElement;if(!(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA")))render();
+  $("save").textContent=live?"በመለያዎ ውስጥ ተቀምጧል፤ በሌላ መሣሪያም ይከፈታል":"";
+ }catch(e){$("save").textContent="በዚህ መሣሪያ ላይ ብቻ ይቀመጣል"}
+})();
+}
+</script>
+</body>
+</html>
